@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #0d9488;
+  --primary-dark: #0f766e;
+  --gold: #f59e0b;
+  --dark: #0f172a;
+  --text: #1e293b;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Cegah efek tarik/regang (overscroll) di Android/Chrome yang menggeser navigasi bawah (fixed) ke bawah saat scroll mentok */
+  overscroll-behavior-y: none;
+}
+
+body {
+  overscroll-behavior-y: none;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--text);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary-700 hover:bg-primary-800 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 inline-flex items-center gap-2 shadow-lg hover:-translate-y-0.5;
+  }
+
+  .btn-wa {
+    @apply bg-green-500 hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-xl transition-all duration-200 inline-flex items-center gap-2 shadow-lg hover:shadow-green-500/30 hover:-translate-y-0.5;
+  }
+
+  .card {
+    @apply bg-white rounded-2xl border border-slate-100 overflow-hidden transition-all duration-300;
+    box-shadow: 0 8px 24px -6px rgba(13, 148, 136, 0.18), 0 2px 10px -2px rgba(13, 148, 136, 0.1);
+  }
+
+  .card:hover {
+    box-shadow: 0 20px 45px -10px rgba(13, 148, 136, 0.32), 0 6px 16px -4px rgba(13, 148, 136, 0.14);
+  }
+
+  .section-title {
+    @apply text-3xl md:text-4xl font-bold text-slate-800 leading-tight;
+  }
+
+  .section-subtitle {
+    @apply text-slate-500 text-lg mt-3 font-body;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-full;
+  }
+
+  .prose-article {
+    @apply text-slate-700 leading-relaxed;
+  }
+
+  .prose-article h2 {
+    @apply text-2xl font-bold text-slate-800 mt-8 mb-4;
+  }
+
+  .prose-article h3 {
+    @apply text-xl font-semibold text-slate-700 mt-6 mb-3;
+  }
+
+  .prose-article p {
+    @apply mb-4;
+  }
+
+  .prose-article ul {
+    @apply list-disc list-inside mb-4 space-y-1.5;
+  }
+
+  .prose-article ol {
+    @apply list-decimal list-inside mb-4 space-y-1.5;
+  }
+
+  .prose-article table {
+    @apply w-full border-collapse mb-6;
+  }
+
+  .prose-article th {
+    @apply bg-primary-800 text-white px-4 py-2 text-left text-sm font-semibold;
+  }
+
+  .prose-article td {
+    @apply border border-slate-200 px-4 py-2 text-sm;
+  }
+
+  .prose-article tr:nth-child(even) td {
+    @apply bg-slate-50;
+  }
+}
+
+/* Hero gradient overlay */
+.hero-overlay {
+  background: linear-gradient(135deg, rgba(15,118,110,0.85) 0%, rgba(13,148,136,0.7) 50%, rgba(15,23,42,0.5) 100%);
+}
+
+/* Decorative pattern */
+.pattern-dots {
+  background-image: radial-gradient(circle, #0d948822 1px, transparent 1px);
+  background-size: 24px 24px;
+}

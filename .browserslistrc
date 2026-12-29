@@ -1,0 +1,6 @@
+# Target browser yang benar-benar modern untuk menghapus legacy polyfills
+defaults and supports es6-module
+last 2 versions
+not dead
+not ie 11
+not op_mini all
