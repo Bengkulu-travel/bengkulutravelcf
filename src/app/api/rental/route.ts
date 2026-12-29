@@ -9,6 +9,7 @@
  *   2. Ke admin 1 & 2 → detail rental + instruksi konfirmasi
  */
 
+import { notifyAdminNewOrder } from '@/lib/notify-admin';
 import { transaksiTerkunci } from '@/lib/billing';
 import { NextRequest, NextResponse } from 'next/server';
 import { saveOrder, Order } from '@/lib/orders';
@@ -72,6 +73,7 @@ export async function POST(req: NextRequest) {
 
     const user = await getCurrentUser().catch(() => null);
     await saveOrder({ ...(order as Order), ...(user ? { userId: user.id } : {}) });
+    notifyAdminNewOrder('Rental', order);
 
     return NextResponse.json({ success: true, orderId: order.id });
 

@@ -14,6 +14,7 @@ import { revokeTicketByOrder } from '@/lib/tickets';
 import { autoConfirmDueOrders } from '@/lib/auto-confirm';
 import { getSession } from '@/lib/auth';
 import { getCurrentUser } from '@/lib/supabase/server';
+import { notifyAdminNewOrder } from '@/lib/notify-admin';
 import { v4 as uuidv4 } from 'uuid';
 import { ROUTES } from '@/lib/routes';
 import { DATE_RE, isDeparturePast, todayWib } from '@/lib/booking-time';
@@ -105,6 +106,7 @@ export async function POST(req: NextRequest) {
     const user = await getCurrentUser().catch(() => null);
     if (user) order.userId = user.id;
     await saveOrder(order);
+    notifyAdminNewOrder('Travel', order);
 
     return NextResponse.json({ success: true, orderId: order.id });
 
