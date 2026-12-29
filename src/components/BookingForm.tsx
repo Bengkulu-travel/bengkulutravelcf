@@ -6,6 +6,7 @@ import SavedAddressBox from '@/components/SavedAddressBox';
 import LoginPrompt, { type AuthStatus } from '@/components/LoginPrompt';
 import { useRates } from '@/lib/useRates';
 import { todayWib, isDeparturePast } from '@/lib/booking-time';
+import { rememberOrderHelp } from '@/components/OrderHelpPopup';
 
 const REQUIRE_LOGIN = process.env.NEXT_PUBLIC_REQUIRE_LOGIN_TO_BOOK === 'true';
 
@@ -238,6 +239,13 @@ export default function BookingForm({ preselectedRouteId, preselectedPassengers,
         ``,
         `Mohon dikonfirmasi ketersediaan dan jadwal keberangkatan. Terima kasih!`,
       ].filter(Boolean).join('\n');
+
+      // Popup bantuan muncul beberapa detik kemudian / saat kembali dari WhatsApp
+      rememberOrderHelp({
+        orderId,
+        hasEmail: Boolean(wantEmail && form.email),
+        message: `${msgAdmin}\nSaya sudah memesan lewat website, mohon cek dashboard untuk konfirmasi.`,
+      });
 
       // Redirect ke WA admin (nomor utama)
       window.location.href = `https://wa.me/6282374497929?text=${encodeURIComponent(msgAdmin)}`;

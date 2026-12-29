@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import BookingForm from '@/components/BookingForm';
+import OrderHelpPopup from '@/components/OrderHelpPopup';
 import RentalForm from '@/components/RentalForm';
 import { ROUTES } from '@/lib/routes';
 
@@ -83,6 +84,7 @@ export default async function PesanPage({
           ? <RentalForm />
           : <BookingForm preselectedRouteId={routeId} preselectedPassengers={penumpang} preselectedTime={params.jam} />
         }
+        <OrderHelpPopup />
       </div>
     </div>
   );
