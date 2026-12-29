@@ -12,6 +12,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Password wajib diisi' }, { status: 400 });
     }
 
+    // Bantu diagnosa: bedakan "variabel belum terbaca" dari "password keliru"
+    if (!process.env.ADMIN_PASSWORD || !process.env.ADMIN_JWT_SECRET) {
+      return NextResponse.json(
+        { error: 'ADMIN_PASSWORD / ADMIN_JWT_SECRET belum terbaca server. Isi di Settings > Variables and secrets (runtime), bukan di Build.' },
+        { status: 500 },
+      );
+    }
+
     if (!isValidCredentials(username, password)) {
       return NextResponse.json({ error: 'Password salah' }, { status: 401 });
     }
