@@ -6,6 +6,7 @@ import { getSession } from '@/lib/auth';
 import { getOrderById } from '@/lib/orders';
 import { issueTicket } from '@/lib/tickets';
 import { callPdfService } from '@/lib/pdf-service';
+import { markTicketEmailSent } from '@/lib/ticket-scheduler';
 
 export async function POST(req: NextRequest) {
   if (!(await getSession())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -13,9 +14,13 @@ export async function POST(req: NextRequest) {
     const { orderId } = await req.json();
     const order = orderId ? await getOrderById(orderId) : null;
     if (!order) return NextResponse.json({ error: 'Pesanan tidak ditemukan' }, { status: 404 });
-    if (order.status !== 'success') return NextResponse.json({ error: 'Pesanan belum dikonfirmasi' }, { status: 400 });
+    // Tunai dianggap lunas, sama seperti pengiriman otomatis
+    const paid = order.status === 'success' || (order.status === 'pending' && order.paymentMethod === 'tunai');
+    if (!paid) return NextResponse.json({ error: 'Pesanan belum dikonfirmasi' }, { status: 400 });
     if (!order.email?.trim()) return NextResponse.json({ error: 'Pelanggan tidak memiliki email' }, { status: 400 });
     const r = await callPdfService('ticket', order, { ticket: await issueTicket(order) });
+    // Tandai terkirim agar cron tidak mengirim ulang. Gagal menandai tidak membatalkan email.
+    await markTicketEmailSent(order.id).catch(e => console.error('[SEND-TICKET] gagal menandai:', order.id, e));
     return NextResponse.json({ success: true, sentTo: r.sentTo });
   } catch (e) {
     console.error('[SEND-TICKET]', e);

@@ -14,6 +14,45 @@ function formatRp(n: number) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
 }
 
+/** Tombol kirim tiket manual ke email pelanggan. */
+function SendTicketButton({ order, onSent }: { order: Order; onSent: (id: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const paid = order.status === 'success' || (order.status === 'pending' && order.paymentMethod === 'tunai');
+  if (!paid || !order.email?.trim()) return null;
+
+  async function send() {
+    const again = order.ticketEmailSent ? ' lagi' : '';
+    if (!window.confirm(`Kirim tiket${again} ke ${order.email}?`)) return;
+    setBusy(true);
+    try {
+      const res = await fetch('/api/send-ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: order.id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+      onSent(order.id);
+      window.alert(`Tiket terkirim ke ${data.sentTo}`);
+    } catch (e) {
+      window.alert('Gagal kirim tiket: ' + (e instanceof Error ? e.message : 'tidak diketahui'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={send}
+      disabled={busy}
+      className="mt-1 block text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-primary-600 text-white disabled:opacity-50"
+    >
+      {busy ? 'Mengirim...' : order.ticketEmailSent ? '🔁 Kirim Ulang Tiket' : '✉️ Kirim Tiket'}
+    </button>
+  );
+}
+
 /** Status pengiriman tiket otomatis ke email pelanggan. */
 function TicketEmailStatus({ order }: { order: Order }) {
   if (order.status === 'cancelled') return null;
@@ -573,6 +612,10 @@ function KwitansiTab({ setToast }: { setToast: (msg: string) => void }) {
 export default function AdminDashboard() {
   // State pesanan
   const [orders, setOrders]         = useState<Order[]>([]);
+  const markSent = (id: string) =>
+    setOrders(prev => prev.map(o => o.id === id
+      ? { ...o, ticketEmailSent: true, ticketEmailSentAt: new Date().toISOString() }
+      : o));
   const [loading, setLoading]       = useState(true);
   const [error, setError]           = useState('');
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -936,7 +979,7 @@ export default function AdminDashboard() {
                             ) : (
                               <span className="text-xs text-slate-300 italic">—</span>
                             )}
-                            <div className="mt-1"><TicketEmailStatus order={order} /></div>
+                            <div className="mt-1"><TicketEmailStatus order={order} /><SendTicketButton order={order} onSent={markSent} /></div>
                           </td>
                           <td className="px-4 py-3">
                             <p className="font-medium text-slate-700">{order.route}</p>
@@ -1055,7 +1098,7 @@ export default function AdminDashboard() {
                         </p>
                       )}
                       <p className="text-xs text-slate-400 mb-1">📅 {order.date} · {order.passengers} orang</p>
-                      <div className="mb-3"><TicketEmailStatus order={order} /></div>
+                      <div className="mb-3"><TicketEmailStatus order={order} /><SendTicketButton order={order} onSent={markSent} /></div>
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-bold text-primary-700">{formatRp(order.total)}</p>
                         <div className="flex gap-1.5 flex-wrap justify-end">

@@ -107,7 +107,7 @@ export async function markTicketScheduled(id: string): Promise<void> {
   await redis.set(`order:${id}`, JSON.stringify({ ...order, ticketScheduled: true }));
 }
 
-async function markTicketEmailSent(id: string): Promise<void> {
+export async function markTicketEmailSent(id: string): Promise<void> {
   const redis = getRedis();
   const raw = await redis.get(`order:${id}`);
   if (!raw) return;
