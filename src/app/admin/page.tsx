@@ -14,6 +14,24 @@ function formatRp(n: number) {
   return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(n);
 }
 
+/** Status pengiriman tiket otomatis ke email pelanggan. */
+function TicketEmailStatus({ order }: { order: Order }) {
+  if (order.status === 'cancelled') return null;
+  const base = 'inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full border';
+  if (order.ticketEmailSent) {
+    const at = order.ticketEmailSentAt
+      ? new Date(order.ticketEmailSentAt).toLocaleString('id-ID', {
+          day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta',
+        })
+      : '';
+    return <span className={`${base} bg-green-50 text-green-700 border-green-200`}>📨 Tiket terkirim{at && ` · ${at}`}</span>;
+  }
+  if (!order.email?.trim()) {
+    return <span className={`${base} bg-slate-50 text-slate-500 border-slate-200`}>Tanpa email</span>;
+  }
+  return <span className={`${base} bg-amber-50 text-amber-700 border-amber-200`}>⏳ Tiket belum terkirim</span>;
+}
+
 function StatusBadge({ status, auto }: { status: Order['status']; auto?: boolean }) {
   const map = {
     pending:   { label: 'Menunggu',     cls: 'bg-amber-100 text-amber-700 border-amber-200' },
@@ -918,6 +936,7 @@ export default function AdminDashboard() {
                             ) : (
                               <span className="text-xs text-slate-300 italic">—</span>
                             )}
+                            <div className="mt-1"><TicketEmailStatus order={order} /></div>
                           </td>
                           <td className="px-4 py-3">
                             <p className="font-medium text-slate-700">{order.route}</p>
@@ -1035,7 +1054,8 @@ export default function AdminDashboard() {
                           🕐 {(order as Order & { departureTime?: string }).departureTime}
                         </p>
                       )}
-                      <p className="text-xs text-slate-400 mb-3">📅 {order.date} · {order.passengers} orang</p>
+                      <p className="text-xs text-slate-400 mb-1">📅 {order.date} · {order.passengers} orang</p>
+                      <div className="mb-3"><TicketEmailStatus order={order} /></div>
                       <div className="flex items-center justify-between gap-2">
                         <p className="font-bold text-primary-700">{formatRp(order.total)}</p>
                         <div className="flex gap-1.5 flex-wrap justify-end">
