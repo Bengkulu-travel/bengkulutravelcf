@@ -7,6 +7,20 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
+const ADMIN_1_WA = '6285268645461';
+const waUrl = (nomor: string, pesan: string) => `https://wa.me/${nomor}?text=${encodeURIComponent(pesan)}`;
+
+/** 08xx / +62xx / 8xx → 628xx */
+function nomorWa(phone: unknown): string {
+  const d = String(phone ?? '').replace(/\D/g, '');
+  if (d.startsWith('62')) return d;
+  if (d.startsWith('0')) return '62' + d.slice(1);
+  return d.startsWith('8') ? '62' + d : d;
+}
+
+const tombol = (href: string, label: string, warna: string) =>
+  `<p><a href="${esc(href)}" style="display:block;max-width:320px;padding:14px 16px;border-radius:10px;background:${warna};color:#ffffff;text-decoration:none;font-weight:bold;text-align:center">${label}</a></p>`;
+
 export function notifyAdminNewOrder(jenis: 'Travel' | 'Rental', order: object): void {
   const task = send(jenis, order as Record<string, unknown>)
     .catch(e => console.error('[NOTIF-ADMIN]', e));
@@ -26,10 +40,23 @@ async function send(jenis: string, o: Record<string, unknown>) {
     ['Pembayaran', o.paymentMethod],
     ['Total', typeof o.total === 'number' ? 'Rp ' + o.total.toLocaleString('id-ID') : o.total],
   ];
+  const ringkas = rows
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .map(([k, v]) => `${k}: ${v}`)
+    .join('\n');
+  const keCustomer = nomorWa(o.phone);
+  const pesanCustomer =
+    `Halo ${o.name}, kami dari Travel Bengkulu.\n` +
+    `Pesanan ${jenis} Anda sudah kami terima:\n\n${ringkas}\n\nMohon konfirmasinya, apakah data di atas sudah benar?`;
+  const pesanAdmin = `Ada pesanan masuk, segera konfirmasi.\n\n${ringkas}`;
+  const buttons =
+    (keCustomer ? tombol(waUrl(keCustomer, pesanCustomer), 'Konfirmasi ke Pelanggan', '#16a34a') : '') +
+    tombol(waUrl(ADMIN_1_WA, pesanAdmin), 'Teruskan ke Admin 1', '#0f766e');
+
   const html = `<h2>Pesanan ${esc(jenis)} Baru</h2><table cellpadding="6">${rows
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`)
-    .join('')}</table><p>Buka dashboard admin untuk konfirmasi.</p>`;
+    .join('')}</table>${buttons}<p>Buka dashboard admin untuk konfirmasi.</p>`;
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
