@@ -1,0 +1,40 @@
+# Pemicu cron untuk /api/cron/* (tidak bergantung pada hosting).
+# Perlu GitHub Secret CRON_SECRET = env CRON_SECRET di hosting.
+name: Cron
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *' # kirim tiket, tiap 15 menit
+    - cron: '3 1 * * *'          # email ulasan, 08:03 WIB
+    - cron: '3 2 * * *'          # hapus data kedaluwarsa, 09:03 WIB
+  workflow_dispatch:
+    inputs:
+      job:
+        description: Cron yang dijalankan
+        type: choice
+        default: send-due-tickets
+        options:
+          - send-due-tickets
+          - send-review-requests
+          - purge-expired-tickets
+
+permissions: {}
+
+jobs:
+  panggil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Panggil route cron
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          JOB: ${{ inputs.job || (github.event.schedule == '3 1 * * *' && 'send-review-requests') || (github.event.schedule == '3 2 * * *' && 'purge-expired-tickets') || 'send-due-tickets' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::error::GitHub Secret CRON_SECRET kosong"; exit 1; fi
+          code=$(curl -sS --max-time 120 -o body.txt -w '%{http_code}' \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://bengkulutravel.com/api/cron/${JOB}")
+          echo "$JOB -> HTTP $code"
+          head -c 500 body.txt; echo
+          # 3xx/401/404/500 semuanya dianggap gagal
+          [ "$code" = "200" ]
