@@ -6,9 +6,7 @@
  * lib/ticket-scheduler.ts.
  *
  * Otorisasi: header `Authorization: Bearer <CRON_SECRET>` (sama seperti cron lain).
- * Dipanggil tiap 15 menit oleh GitHub Actions (.github/workflows/send-due-tickets.yml) dan
- * sekali sehari oleh Vercel Cron (vercel.json) sebagai cadangan — Vercel Hobby hanya mengizinkan
- * cron harian, sehingga tidak bisa dipakai sendirian untuk presisi 1–2 jam.
+ * Dipanggil tiap 15 menit oleh cron-job.org / GitHub Actions.
  */
 import { NextRequest, NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';
@@ -18,9 +16,11 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 function authorized(req: NextRequest): boolean {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET?.trim();
   if (!secret) return false; // fail closed
-  const got = Buffer.from(req.headers.get('authorization') ?? '');
+
+  const header = req.headers.get('authorization')?.trim() ?? '';
+  const got = Buffer.from(header);
   const want = Buffer.from(`Bearer ${secret}`);
   return got.length === want.length && timingSafeEqual(got, want);
 }
@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
   if (!authorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  if (!process.env.RESEND_API_KEY) {
+  if (!process.env.RESEND_API_KEY?.trim()) {
     return NextResponse.json({ error: 'RESEND_API_KEY belum di-set' }, { status: 500 });
   }
 
