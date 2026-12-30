@@ -27,7 +27,16 @@ function authorized(req: NextRequest): boolean {
 
 export async function GET(req: NextRequest) {
   if (!authorized(req)) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    // Petunjuk penyebab tanpa membocorkan isi kunci
+    const header = req.headers.get('authorization')?.trim() ?? '';
+    const penyebab = !process.env.CRON_SECRET?.trim()
+      ? 'CRON_SECRET belum terbaca server (isi di runtime, bukan Build)'
+      : !header
+        ? 'Header Authorization tidak dikirim'
+        : !header.startsWith('Bearer ')
+          ? 'Nilai header harus diawali "Bearer " (dengan spasi)'
+          : 'Kunci di header tidak sama dengan CRON_SECRET';
+    return NextResponse.json({ error: 'Unauthorized', penyebab }, { status: 401 });
   }
   if (!process.env.RESEND_API_KEY?.trim()) {
     return NextResponse.json({ error: 'RESEND_API_KEY belum di-set' }, { status: 500 });
