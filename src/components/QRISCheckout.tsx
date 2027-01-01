@@ -11,6 +11,7 @@
 
 import { useState, useEffect } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import QRCode from 'qrcode';
 import Image from 'next/image';
 import { generateQRISDinamis, formatRupiah } from '@/lib/qrisGenerator';
 
@@ -67,6 +68,38 @@ export default function QRISCheckout({
       setSudahSalin(true);
       setTimeout(() => setSudahSalin(false), 2000);
     });
+  };
+
+  // Unduh QRIS sebagai gambar PNG, untuk user yang hanya punya 1 HP
+  const handleUnduh = async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 800;
+    canvas.height = 1040;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const qr = document.createElement('canvas');
+    await QRCode.toCanvas(qr, qrisDinamis, { width: 720, margin: 4, errorCorrectionLevel: 'M' });
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 48px sans-serif';
+    ctx.fillText('TRAVEL BENGKULU', 400, 100);
+    ctx.drawImage(qr, 40, 140, 720, 720);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(0, 890, 800, 150);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 64px sans-serif';
+    ctx.fillText(formatRupiah(totalBayar), 400, 988);
+
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = `QRIS-Travel-Bengkulu-${totalBayar}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const handleKonfirmasiWA = () => {
@@ -245,6 +278,19 @@ export default function QRISCheckout({
           </div>
 
         </div>
+      </div>
+
+      {/* ── TOMBOL UNDUH QRIS ── */}
+      <div>
+        <button
+          onClick={handleUnduh}
+          className="w-full bg-white border-2 border-red-600 text-red-600 hover:bg-red-50 active:scale-[0.98] font-bold py-3 rounded-xl transition-all text-sm"
+        >
+          ⬇️ Unduh QRIS
+        </button>
+        <p className="text-center text-xs text-slate-500 mt-2 leading-relaxed">
+          Bayar dari HP ini? Unduh QRIS, buka e-wallet atau m-banking, pilih scan QR, lalu ambil gambar dari galeri.
+        </p>
       </div>
 
       {/* ── PERINGATAN NAMA PENERIMA ── */}
