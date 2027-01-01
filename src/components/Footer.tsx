@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
 
 // Dua nomor admin: Admin 1 (0852-6864-5461) dan Admin 2 (0823-7449-7929)
 const ADMINS = [
@@ -27,6 +28,9 @@ const WA_MESSAGES: Record<string, string> = {
 const DEFAULT_MESSAGE = 'Halo, saya ingin bertanya tentang layanan Travel Bengkulu. Mohon bantuannya.';
 
 export default function Footer() {
+  // Tahun awal dikunci saat build agar HTML server = render pertama browser (cegah React error #418)
+  const [year, setYear] = useState(Number(process.env.BUILD_YEAR));
+  useEffect(() => setYear(new Date().getFullYear()), []);
   const pathname = usePathname();
 
   if (pathname === '/credits' || pathname === '/masuk') return null;
@@ -205,7 +209,7 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-slate-700 py-4 text-center text-xs text-slate-300 pr-16 md:pr-0">
-        © {new Date().getFullYear()} BengkuluTravel.com — Semua hak dilindungi.{' '}
+        © {year} BengkuluTravel.com — Semua hak dilindungi.{' '}
         <Link href="/credits" className="text-slate-300 underline hover:text-primary-400 transition-colors">
           Credits
         </Link>

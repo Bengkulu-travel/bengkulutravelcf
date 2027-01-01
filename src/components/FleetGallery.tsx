@@ -165,7 +165,7 @@ export default function FleetGallery() {
     >
       <div className="mx-auto max-w-6xl">
         <div className="mb-3 px-1">
-          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-gold-600">
+          <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">
             <span aria-hidden className="h-px w-10 bg-gold-500/60"></span>
             Armada Unggulan
           </p>

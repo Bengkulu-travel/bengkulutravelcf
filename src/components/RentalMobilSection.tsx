@@ -81,7 +81,7 @@ export default async function RentalMobilSection() {
                     alt={`${v.name}, ${v.seat}`}
                     width={v.w}
                     height={v.h}
-                    sizes="(max-width: 768px) 80vw, 380px"
+                    sizes="(max-width: 768px) 210px, 240px"
                     className="mx-auto mt-4 h-32 w-auto object-contain mix-blend-multiply md:h-36"
                   />
                 </div>
