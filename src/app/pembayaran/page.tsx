@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense } from 'react';
 import Link from 'next/link';
 import QRISCheckout from '@/components/QRISCheckout';
 import { ROUTES, formatPrice, getRoutePrice } from '@/lib/routes';
@@ -9,18 +9,16 @@ import { useRates } from '@/lib/useRates';
 
 function PembayaranContent() {
   const params = useSearchParams();
-  const { overrides: rateOverrides, ready: ratesReady } = useRates();
+  const { overrides: rateOverrides } = useRates();
 
   // ── Ambil semua data dari URL params ──
   const routeId       = params.get('rute') || '';
   const name          = params.get('name') || '';
   const phone         = params.get('phone') || '';
-  const email         = params.get('email') || '';
   const date          = params.get('date') || '';
   const passengers    = params.get('passengers') || '1';
   const pickup        = params.get('pickup') || '';
   const dropoff       = params.get('dropoff') || '';
-  const paymentMethod = params.get('paymentMethod') || 'qris';
 
   // ── Kalkulasi harga ──
   const route         = ROUTES.find(r => r.id === routeId);
@@ -29,51 +27,9 @@ function PembayaranContent() {
   const jumlah        = parseInt(passengers);
   const totalHarga    = hargaPerOrang * jumlah;
 
-  // ── State simpan pesanan ──
-  const [orderId, setOrderId]       = useState('');
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const savedRef = useRef(false); // Cegah double-save
-
-  // ── Simpan pesanan ke Redis saat halaman pertama dibuka ──
-  useEffect(() => {
-    // Jangan simpan jika data tidak lengkap atau sudah disimpan
-    // Tunggu tarif terbaru (Update Tarif admin) selesai dimuat agar pesanan tersimpan dengan harga yang benar
-    if (!ratesReady || !route || !totalHarga || !name || !phone || savedRef.current) return;
-    savedRef.current = true;
-    setSaveStatus('saving');
-
-    fetch('/api/admin/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name,
-        phone,
-        email,
-        routeId,
-        route: `${route.from} → ${route.to}`,
-        date,
-        passengers,
-        pickup,
-        dropoff,
-        harga: hargaPerOrang,
-        kodeUnik: 0,
-        total: totalHarga,
-        paymentMethod,
-      }),
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.orderId) {
-          setOrderId(data.orderId);
-          setSaveStatus('saved');
-        } else {
-          setSaveStatus('error');
-        }
-      })
-      .catch(() => setSaveStatus('error'));
-
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ratesReady]);
+  // Pesanan sudah disimpan oleh form /pesan sebelum pindah ke sini.
+  // Halaman ini hanya menampilkan ID-nya, jangan simpan lagi (bisa dobel).
+  const orderId = params.get('orderId') || '';
 
   // ── Error: data tidak lengkap ──
   if (!route || !totalHarga) {
@@ -116,7 +72,7 @@ function PembayaranContent() {
       </div>
 
       {/* ── Status simpan pesanan ── */}
-      {orderId && saveStatus === 'saved' && (
+      {orderId && (
         <div className="max-w-md mx-auto px-4 mt-4">
           <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-2.5 flex items-center gap-2">
             <span className="text-green-500 text-lg">✅</span>
