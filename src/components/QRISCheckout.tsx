@@ -185,12 +185,9 @@ export default function QRISCheckout({
 
         {/* ── NAMA MERCHANT ── */}
         <div className="bg-white text-center px-4 pt-3 pb-1">
-          <p className="font-bold text-slate-900 text-sm leading-snug uppercase tracking-wide">
-            {namaProduk}
+          <p className="font-bold text-slate-900 text-base leading-snug uppercase tracking-wide">
+            TRAVEL BENGKULU
           </p>
-          {detail && (
-            <p className="text-slate-500 text-xs mt-0.5 line-clamp-2">{detail}</p>
-          )}
         </div>
 
         {/* ── QR CODE ── */}
@@ -255,7 +252,7 @@ export default function QRISCheckout({
         <p className="text-amber-800 font-bold text-sm mb-1">⚠️ Perhatian!</p>
         <p className="text-amber-700 text-xs leading-relaxed">
           Pastikan nama penerima yang tertera adalah <strong className="text-amber-900">Travel Bengkulu</strong>{' '}
-          sebelum membayar, agar tidak salah transfer. Nominal yang dibayar:{' '}
+          sebelum membayar. Nominal yang dibayar:{' '}
           <strong className="text-amber-900">{formatRupiah(totalBayar)}</strong>.
         </p>
       </div>
